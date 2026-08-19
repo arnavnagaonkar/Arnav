@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TATA Select — Choose across the Group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-50:#f0f9ff;
+    --sky-100:#e0f2fe;
+    --sky-200:#bae6fd;
+    --sky-300:#7dd3fc;
+    --sky-400:#38bdf8;
+    --sky-600:#0284c7;
+    --sky-700:#0369a1;
+    --sky-900:#0c4a6e;
+    --white:#ffffff;
+    --ink-soft:#4b6a7d;
+    --radius-lg:20px;
+    --radius-md:14px;
+    --radius-sm:9px;
+    --shadow-card:0 1px 2px rgba(12,74,110,.06), 0 8px 24px -12px rgba(12,74,110,.18);
+    --shadow-float:0 14px 34px -10px rgba(2,132,199,.45);
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Inter',system-ui,sans-serif;
+    color:var(--sky-900);
+    background:var(--white);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  a{color:inherit;}
+  button{font-family:inherit;}
+  :focus-visible{outline:3px solid var(--sky-400); outline-offset:2px; border-radius:6px;}
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky; top:0; z-index:40;
+    background:rgba(255,255,255,.9);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--sky-100);
+  }
+  .header-inner{
+    max-width:1240px; margin:0 auto; padding:14px 24px;
+    display:flex; align-items:center; gap:22px;
+  }
+  .logo{display:flex; align-items:baseline; gap:2px; font-weight:700; font-size:1.35rem; letter-spacing:-.02em; white-space:nowrap;}
+  .logo .t{color:var(--sky-900);}
+  .logo .select{color:var(--sky-600); font-weight:500; font-size:1rem; margin-left:3px;}
+  .mark{
+    width:30px; height:30px; border-radius:9px;
+    background:linear-gradient(135deg,var(--sky-400),var(--sky-700));
+    display:inline-flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:700; font-size:.85rem; margin-right:8px;
+  }
+  nav.crumbs{display:flex; gap:4px; flex:1; overflow-x:auto; scrollbar-width:none;}
+  nav.crumbs::-webkit-scrollbar{display:none;}
+  .crumb-btn{
+    border:1px solid transparent; background:none; padding:8px 13px;
+    border-radius:999px; font-size:.87rem; font-weight:500; color:var(--ink-soft);
+    cursor:pointer; white-space:nowrap; transition:all .18s var(--ease);
+  }
+  .crumb-btn:hover{background:var(--sky-50); color:var(--sky-700);}
+  .crumb-btn.active{background:var(--sky-600); color:#fff;}
+
+  .search-wrap{position:relative; min-width:200px;}
+  .search-wrap input{
+    width:100%; padding:9px 14px 9px 36px; border-radius:999px;
+    border:1px solid var(--sky-200); background:var(--sky-50); font-size:.87rem; color:var(--sky-900);
+  }
+  .search-wrap input::placeholder{color:#7fa4b8;}
+  .search-wrap svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:.55;}
+
+  .tray-mini-btn{
+    position:relative; display:flex; align-items:center; gap:8px;
+    background:var(--sky-900); color:#fff; border:none; border-radius:999px;
+    padding:9px 16px 9px 14px; font-weight:600; font-size:.85rem; cursor:pointer;
+    transition:transform .15s var(--ease);
+  }
+  .tray-mini-btn:hover{transform:translateY(-1px);}
+  .tray-mini-btn .count{
+    background:var(--sky-400); color:var(--sky-900); border-radius:999px;
+    min-width:20px; height:20px; display:flex; align-items:center; justify-content:center;
+    font-size:.72rem; font-weight:700; padding:0 5px;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:radial-gradient(120% 140% at 15% 0%, var(--sky-100), var(--sky-50) 45%, #fff 80%);
+    padding:64px 24px 46px; border-bottom:1px solid var(--sky-100);
+  }
+  .hero-inner{max-width:1240px; margin:0 auto;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px; font-size:.78rem; font-weight:600;
+    letter-spacing:.06em; text-transform:uppercase; color:var(--sky-700);
+    background:#fff; border:1px solid var(--sky-200); padding:6px 12px; border-radius:999px;
+  }
+  .eyebrow::before{content:''; width:7px; height:7px; border-radius:50%; background:var(--sky-400);}
+  h1.hero-title{
+    font-size:clamp(2rem, 4.4vw, 3.35rem); line-height:1.06; letter-spacing:-.02em;
+    margin:18px 0 14px; max-width:16ch; font-weight:700;
+  }
+  h1.hero-title .u{
+    background:linear-gradient(180deg, transparent 62%, var(--sky-300) 62%);
+  }
+  .hero p.lede{font-size:1.06rem; color:var(--ink-soft); max-width:52ch; line-height:1.6; margin:0 0 26px;}
+  .hero-stats{display:flex; gap:28px; flex-wrap:wrap; margin-top:8px;}
+  .hero-stats div{border-left:2px solid var(--sky-300); padding-left:12px;}
+  .hero-stats .num{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1.5rem; color:var(--sky-900);}
+  .hero-stats .lbl{font-size:.78rem; color:var(--ink-soft);}
+
+  /* ---------- Layout ---------- */
+  .shell{max-width:1240px; margin:0 auto; padding:38px 24px 120px; display:grid; grid-template-columns:250px 1fr; gap:34px;}
+  @media (max-width:880px){ .shell{grid-template-columns:1fr;} }
+
+  /* Filters */
+  .filters{position:sticky; top:88px; align-self:start; display:flex; flex-direction:column; gap:22px;}
+  .filter-card{
+    background:#fff; border:1px solid var(--sky-100); border-radius:var(--radius-md);
+    padding:18px 18px 20px; box-shadow:var(--shadow-card);
+  }
+  .filter-card h3{font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--sky-700); margin:0 0 12px; font-weight:600;}
+  .opt-row{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; font-size:.89rem; cursor:pointer; color:#2b4f63;}
+  .opt-row:hover{color:var(--sky-700);}
+  .opt-row input{accent-color:var(--sky-600); width:16px; height:16px;}
+  .opt-row .n{font-size:.72rem; color:#8fb2c4;}
+  input[type=range]{width:100%; accent-color:var(--sky-600);}
+  .price-readout{display:flex; justify-content:space-between; font-size:.78rem; color:var(--ink-soft); margin-top:6px;}
+  .clear-btn{
+    width:100%; margin-top:4px; background:none; border:1px dashed var(--sky-300); color:var(--sky-700);
+    padding:9px; border-radius:var(--radius-sm); font-size:.82rem; font-weight:600; cursor:pointer;
+  }
+  .clear-btn:hover{background:var(--sky-50);}
+
+  /* Toolbar */
+  .toolbar{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px; flex-wrap:wrap;}
+  .result-count{font-size:.92rem; color:var(--ink-soft);}
+  .result-count strong{color:var(--sky-900);}
+  select#sort{
+    border:1px solid var(--sky-200); background:#fff; border-radius:999px; padding:8px 14px;
+    font-size:.85rem; color:var(--sky-900); cursor:pointer;
+  }
+
+  /* Product grid */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:18px;}
+  .card{
+    background:#fff; border:1px solid var(--sky-100); border-radius:var(--radius-lg);
+    overflow:hidden; display:flex; flex-direction:column; box-shadow:var(--shadow-card);
+    transition:transform .22s var(--ease), box-shadow .22s var(--ease);
+    animation:rise .5s var(--ease) both;
+  }
+  .card:hover{transform:translateY(-4px); box-shadow:0 20px 34px -16px rgba(2,132,199,.28);}
+  @keyframes rise{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+  @media (prefers-reduced-motion:reduce){ .card{animation:none;} .card:hover{transform:none;} }
+
+  .card-media{
+    position:relative; aspect-ratio:4/3; background:linear-gradient(150deg,var(--sky-50),var(--sky-100));
+    display:flex; align-items:center; justify-content:center; font-size:2.6rem;
+  }
+  .card-media .cat-tag{
+    position:absolute; top:10px; left:10px; background:#fff; color:var(--sky-700);
+    font-size:.68rem; font-weight:600; padding:4px 10px; border-radius:999px; border:1px solid var(--sky-200);
+  }
+  .card-body{padding:15px 16px 16px; display:flex; flex-direction:column; gap:6px; flex:1;}
+  .card-brand{font-size:.72rem; font-weight:600; color:var(--sky-600); text-transform:uppercase; letter-spacing:.04em;}
+  .card-name{font-family:'Space Grotesk',sans-serif; font-size:1.02rem; font-weight:600; line-height:1.25; color:var(--sky-900);}
+  .card-desc{font-size:.83rem; color:var(--ink-soft); line-height:1.45; flex:1;}
+  .card-foot{display:flex; align-items:center; justify-content:space-between; margin-top:8px; gap:10px;}
+  .card-price{font-family:'JetBrains Mono',monospace; font-weight:500; font-size:.95rem; color:var(--sky-900);}
+  .select-btn{
+    display:flex; align-items:center; gap:6px; border:1.5px solid var(--sky-600); background:#fff;
+    color:var(--sky-700); font-weight:600; font-size:.8rem; padding:8px 13px; border-radius:999px;
+    cursor:pointer; transition:all .16s var(--ease); white-space:nowrap;
+  }
+  .select-btn:hover{background:var(--sky-50);}
+  .select-btn.picked{background:var(--sky-600); color:#fff; border-color:var(--sky-600);}
+
+  .empty-state{
+    grid-column:1/-1; text-align:center; padding:70px 20px; color:var(--ink-soft);
+    border:1.5px dashed var(--sky-200); border-radius:var(--radius-lg); background:var(--sky-50);
+  }
+  .empty-state .em{font-size:2rem; margin-bottom:10px;}
+
+  /* ---------- Floating selection tray ---------- */
+  .tray{
+    position:fixed; right:22px; bottom:22px; z-index:50;
+    width:min(380px, calc(100vw - 32px));
+    background:#fff; border-radius:20px; box-shadow:var(--shadow-float);
+    border:1px solid var(--sky-200);
+    transform:translateY(calc(100% + 22px)); opacity:0;
+    transition:transform .38s var(--ease), opacity .3s var(--ease);
+    max-height:min(70vh, 560px); display:flex; flex-direction:column;
+  }
+  .tray.open{transform:translateY(0); opacity:1;}
+  .tray-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:16px 18px; background:linear-gradient(120deg,var(--sky-600),var(--sky-700)); color:#fff;
+    border-radius:20px 20px 0 0; cursor:pointer;
+  }
+  .tray-head .th-left{display:flex; align-items:center; gap:10px;}
+  .tray-head .pill{background:rgba(255,255,255,.22); border-radius:999px; padding:3px 10px; font-size:.76rem; font-weight:700;}
+  .tray-head button.close-x{background:none; border:none; color:#fff; opacity:.85; cursor:pointer; font-size:1.1rem; line-height:1;}
+  .tray-body{padding:6px 10px; overflow-y:auto;}
+  .tray-item{display:flex; align-items:center; gap:10px; padding:10px 8px; border-bottom:1px solid var(--sky-50);}
+  .tray-item .ti-ic{width:36px; height:36px; border-radius:9px; background:var(--sky-50); display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0;}
+  .tray-item .ti-info{flex:1; min-width:0;}
+  .tray-item .ti-name{font-size:.85rem; font-weight:600; color:var(--sky-900); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .tray-item .ti-price{font-size:.76rem; color:var(--ink-soft); font-family:'JetBrains Mono',monospace;}
+  .tray-item .ti-remove{background:none; border:none; color:#b7cbd6; cursor:pointer; font-size:1rem; padding:4px;}
+  .tray-item .ti-remove:hover{color:#e0574c;}
+  .tray-foot{padding:14px 18px 18px; border-top:1px solid var(--sky-100);}
+  .tray-total{display:flex; justify-content:space-between; font-size:.85rem; color:var(--ink-soft); margin-bottom:12px;}
+  .tray-total strong{color:var(--sky-900); font-family:'JetBrains Mono',monospace; font-size:.95rem;}
+  .tray-actions{display:flex; gap:8px;}
+  .btn-primary,.btn-ghost{
+    flex:1; border-radius:12px; padding:11px; font-weight:600; font-size:.85rem; cursor:pointer; border:none;
+  }
+  .btn-primary{background:var(--sky-600); color:#fff;}
+  .btn-primary:hover{background:var(--sky-700);}
+  .btn-ghost{background:var(--sky-50); color:var(--sky-700); border:1px solid var(--sky-200);}
+  .tray-empty{padding:36px 18px; text-align:center; color:var(--ink-soft); font-size:.87rem;}
+
+  .toast{
+    position:fixed; left:50%; bottom:28px; transform:translate(-50%,20px); z-index:60;
+    background:var(--sky-900); color:#fff; padding:11px 20px; border-radius:999px; font-size:.85rem;
+    opacity:0; pointer-events:none; transition:all .3s var(--ease); font-weight:500;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0);}
+
+  footer{border-top:1px solid var(--sky-100); padding:26px 24px; text-align:center; color:#8fb2c4; font-size:.8rem;}
+
+  @media (max-width:600px){
+    .header-inner{flex-wrap:wrap; row-gap:10px;}
+    nav.crumbs{order:3; width:100%;}
+    .hero{padding:44px 18px 34px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo"><span class="mark">T</span><span class="t">TATA</span><span class="select">select</span></div>
+    <nav class="crumbs" id="crumbNav"></nav>
+    <div class="search-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0369a1" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="searchInput" type="text" placeholder="Search across the Group…" aria-label="Search products">
+    </div>
+    <button class="tray-mini-btn" id="trayToggleBtn" aria-label="Open selection tray">
+      Selection <span class="count" id="headerCount">0</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">One account · Every Tata brand</span>
+    <h1 class="hero-title display">Pick what fits your life, <span class="u">not just one category.</span></h1>
+    <p class="lede">Browse cars, appliances, everyday essentials, style and tech from across the Tata Group in one place — filter, compare and shortlist before you decide.</p>
+    <div class="hero-stats">
+      <div><div class="num" id="statCount">0</div><div class="lbl">products listed</div></div>
+      <div><div class="num">5</div><div class="lbl">categories</div></div>
+      <div><div class="num" id="statBrands">0</div><div class="lbl">Group brands</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="shell">
+  <aside class="filters">
+    <div class="filter-card">
+      <h3>Category</h3>
+      <div id="catFilters"></div>
+    </div>
+    <div class="filter-card">
+      <h3>Brand</h3>
+      <div id="brandFilters"></div>
+    </div>
+    <div class="filter-card">
+      <h3>Max price</h3>
+      <input type="range" id="priceRange" min="0" max="1600000" step="500" value="1600000">
+      <div class="price-readout"><span>₹0</span><span id="priceReadout">₹16,00,000+</span></div>
+    </div>
+    <button class="clear-btn" id="clearFilters">Reset all filters</button>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <div class="result-count"><strong id="resCount">0</strong> products match</div>
+      <select id="sort" aria-label="Sort products">
+        <option value="relevance">Sort: Relevance</option>
+        <option value="priceLow">Price: Low to high</option>
+        <option value="priceHigh">Price: High to low</option>
+        <option value="name">Name: A–Z</option>
+      </select>
+    </div>
+    <div class="grid" id="productGrid"></div>
+  </main>
+</div>
+
+<footer>TATA Select is an independent demo interface for browsing Tata Group product categories — not an official storefront.</footer>
+
+<!-- Floating tray -->
+<div class="tray" id="tray">
+  <div class="tray-head" id="trayHead">
+    <div class="th-left"><strong>Your selection</strong><span class="pill" id="trayPill">0</span></div>
+    <button class="close-x" id="trayClose" aria-label="Close tray">✕</button>
+  </div>
+  <div class="tray-body" id="trayBody"></div>
+  <div class="tray-foot" id="trayFoot" style="display:none;">
+    <div class="tray-total"><span>Combined value</span><strong id="trayTotal">₹0</strong></div>
+    <div class="tray-actions">
+      <button class="btn-ghost" id="clearTray">Clear all</button>
+      <button class="btn-primary" id="enquireBtn">Enquire now</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PRODUCTS = [
+  {id:'p1', name:'Tata Nexon EV', brand:'Tata Motors', category:'Mobility', price:1474000, icon:'🚙', desc:'Electric compact SUV with up to 465 km range and fast charging.'},
+  {id:'p2', name:'Tata Punch', brand:'Tata Motors', category:'Mobility', price:613000, icon:'🚗', desc:'5-star safety micro-SUV built for city and highway alike.'},
+  {id:'p3', name:'Tata Harrier', brand:'Tata Motors', category:'Mobility', price:1549000, icon:'🚘', desc:'Flagship SUV with panoramic sunroof and terrain response modes.'},
+  {id:'p4', name:'Tata Ace EV', brand:'Tata Motors', category:'Mobility', price:950000, icon:'🚚', desc:'Zero-emission mini truck for last-mile commercial delivery.'},
+  {id:'p5', name:'Voltas 1.5T Split AC', brand:'Voltas', category:'Home & Living', price:34990, icon:'❄️', desc:'5-star inverter split AC with anti-dust filter and fast cooling.'},
+  {id:'p6', name:'Voltas Beko Refrigerator', brand:'Voltas Beko', category:'Home & Living', price:27490, icon:'🧊', desc:'340L frost-free double door fridge with neo-frost technology.'},
+  {id:'p7', name:'Croma Smart LED TV 55″', brand:'Croma', category:'Technology', price:42999, icon:'📺', desc:'4K UHD smart display with Dolby Audio and built-in streaming apps.'},
+  {id:'p8', name:'Croma Ultrabook 14″', brand:'Croma', category:'Technology', price:54990, icon:'💻', desc:'Slim everyday laptop, 16GB RAM, 512GB SSD, all-day battery.'},
+  {id:'p9', name:'Tata Salt Lite', brand:'Tata Consumer', category:'Everyday Essentials', price:32, icon:'🧂', desc:'Low-sodium iodised salt for a heart-conscious kitchen, 1kg.'},
+  {id:'p10', name:'Tata Tea Premium', brand:'Tata Consumer', category:'Everyday Essentials', price:138, icon:'🍵', desc:'Strong, aromatic blend of Assam and Darjeeling leaves, 1kg.'},
+  {id:'p11', name:'Tata Sampann Toor Dal', brand:'Tata Consumer', category:'Everyday Essentials', price:165, icon:'🌾', desc:'Unpolished, naturally processed toor dal, 1kg pack.'},
+  {id:'p12', name:'Titan Neo Watch', brand:'Titan', category:'Style & Living', price:2995, icon:'⌚', desc:'Minimal analogue watch with sapphire-coated crystal glass.'},
+  {id:'p13', name:'Tanishq Solitaire Pendant', brand:'Tanishq', category:'Style & Living', price:38500, icon:'💎', desc:'18kt gold pendant with certified solitaire, everyday elegant.'},
+  {id:'p14', name:'Fastrack Wayfarer Sunglasses', brand:'Fastrack', category:'Style & Living', price:1299, icon:'🕶️', desc:'UV-protected polarised lenses in a bold acetate frame.'},
+];
+
+let state = {
+  cats: new Set(),
+  brands: new Set(),
+  maxPrice: 1600000,
+  search: '',
+  sort: 'relevance',
+  selected: new Set(),
+  trayOpen: false
+};
+
+const inr = n => '₹' + n.toLocaleString('en-IN');
+
+function uniq(arr){ return [...new Set(arr)]; }
+const ALL_CATS = uniq(PRODUCTS.map(p=>p.category));
+const ALL_BRANDS = uniq(PRODUCTS.map(p=>p.brand));
+
+// ---- header crumb nav (category quick-links) ----
+const crumbNav = document.getElementById('crumbNav');
+function renderCrumbs(){
+  crumbNav.innerHTML = '';
+  const allBtn = document.createElement('button');
+  allBtn.className = 'crumb-btn' + (state.cats.size===0 ? ' active':'');
+  allBtn.textContent = 'All';
+  allBtn.onclick = ()=>{ state.cats.clear(); render(); };
+  crumbNav.appendChild(allBtn);
+  ALL_CATS.forEach(c=>{
+    const b = document.createElement('button');
+    b.className = 'crumb-btn' + (state.cats.has(c) ? ' active':'');
+    b.textContent = c;
+    b.onclick = ()=>{
+      if(state.cats.has(c)) state.cats.delete(c); else { state.cats.clear(); state.cats.add(c); }
+      render();
+    };
+    crumbNav.appendChild(b);
+  });
+}
+
+// ---- sidebar filters ----
+function renderSidebarFilters(){
+  const catWrap = document.getElementById('catFilters');
+  catWrap.innerHTML = '';
+  ALL_CATS.forEach(c=>{
+    const count = PRODUCTS.filter(p=>p.category===c).length;
+    const row = document.createElement('label');
+    row.className = 'opt-row';
+    row.innerHTML = `<span><input type="checkbox" ${state.cats.has(c)?'checked':''} data-cat="${c}"> ${c}</span><span class="n">${count}</span>`;
+    row.querySelector('input').onchange = e=>{
+      e.target.checked ? state.cats.add(c) : state.cats.delete(c);
+      render();
+    };
+    catWrap.appendChild(row);
+  });
+
+  const brandWrap = document.getElementById('brandFilters');
+  brandWrap.innerHTML = '';
+  ALL_BRANDS.forEach(b=>{
+    const count = PRODUCTS.filter(p=>p.brand===b).length;
+    const row = document.createElement('label');
+    row.className = 'opt-row';
+    row.innerHTML = `<span><input type="checkbox" ${state.brands.has(b)?'checked':''} data-brand="${b}"> ${b}</span><span class="n">${count}</span>`;
+    row.querySelector('input').onchange = e=>{
+      e.target.checked ? state.brands.add(b) : state.brands.delete(b);
+      render();
+    };
+    brandWrap.appendChild(row);
+  });
+}
+
+// ---- grid ----
+function getFiltered(){
+  let list = PRODUCTS.filter(p=>{
+    if(state.cats.size && !state.cats.has(p.category)) return false;
+    if(state.brands.size && !state.brands.has(p.brand)) return false;
+    if(p.price > state.maxPrice) return false;
+    if(state.search && !(p.name+' '+p.brand+' '+p.desc).toLowerCase().includes(state.search.toLowerCase())) return false;
+    return true;
+  });
+  if(state.sort==='priceLow') list.sort((a,b)=>a.price-b.price);
+  else if(state.sort==='priceHigh') list.sort((a,b)=>b.price-a.price);
+  else if(state.sort==='name') list.sort((a,b)=>a.name.localeCompare(b.name));
+  return list;
+}
+
+function renderGrid(){
+  const grid = document.getElementById('productGrid');
+  const list = getFiltered();
+  document.getElementById('resCount').textContent = list.length;
+  grid.innerHTML = '';
+  if(list.length===0){
+    grid.innerHTML = `<div class="empty-state"><div class="em">🔍</div>No products match these filters.<br>Try widening your price range or clearing a filter.</div>`;
+    return;
+  }
+  list.forEach(p=>{
+    const picked = state.selected.has(p.id);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-media"><span class="cat-tag">${p.category}</span>${p.icon}</div>
+      <div class="card-body">
+        <div class="card-brand">${p.brand}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="card-foot">
+          <span class="card-price mono">${inr(p.price)}</span>
+          <button class="select-btn ${picked?'picked':''}" data-id="${p.id}">${picked ? '✓ Selected' : '+ Select'}</button>
+        </div>
+      </div>`;
+    card.querySelector('.select-btn').onclick = ()=> toggleSelect(p.id);
+    grid.appendChild(card);
+  });
+}
+
+function toggleSelect(id){
+  const p = PRODUCTS.find(x=>x.id===id);
+  if(state.selected.has(id)){
+    state.selected.delete(id);
+    showToast(`Removed ${p.name}`);
+  } else {
+    state.selected.add(id);
+    showToast(`Added ${p.name} to your selection`);
+    state.trayOpen = true;
+  }
+  render();
+}
+
+// ---- tray ----
+function renderTray(){
+  const tray = document.getElementById('tray');
+  const body = document.getElementById('trayBody');
+  const foot = document.getElementById('trayFoot');
+  const items = [...state.selected].map(id=>PRODUCTS.find(p=>p.id===id));
+  document.getElementById('trayPill').textContent = items.length;
+  document.getElementById('headerCount').textContent = items.length;
+  tray.classList.toggle('open', state.trayOpen);
+
+  if(items.length===0){
+    body.innerHTML = `<div class="tray-empty">Nothing selected yet.<br>Tap “+ Select” on any product to compare it here.</div>`;
+    foot.style.display = 'none';
+    return;
+  }
+  foot.style.display = 'block';
+  body.innerHTML = '';
+  items.forEach(p=>{
+    const row = document.createElement('div');
+    row.className = 'tray-item';
+    row.innerHTML = `
+      <div class="ti-ic">${p.icon}</div>
+      <div class="ti-info"><div class="ti-name">${p.name}</div><div class="ti-price mono">${inr(p.price)} · ${p.category}</div></div>
+      <button class="ti-remove" aria-label="Remove ${p.name}">✕</button>`;
+    row.querySelector('.ti-remove').onclick = ()=>{ state.selected.delete(p.id); render(); };
+    body.appendChild(row);
+  });
+  const total = items.reduce((s,p)=>s+p.price,0);
+  document.getElementById('trayTotal').textContent = inr(total);
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+// ---- stats ----
+function renderStats(){
+  document.getElementById('statCount').textContent = PRODUCTS.length;
+  document.getElementById('statBrands').textContent = ALL_BRANDS.length;
+}
+
+// ---- wiring ----
+document.getElementById('searchInput').addEventListener('input', e=>{
+  state.search = e.target.value; render();
+});
+document.getElementById('sort').addEventListener('change', e=>{
+  state.sort = e.target.value; render();
+});
+document.getElementById('priceRange').addEventListener('input', e=>{
+  state.maxPrice = Number(e.target.value);
+  document.getElementById('priceReadout').textContent = state.maxPrice >= 1600000 ? '₹16,00,000+' : inr(state.maxPrice);
+  render();
+});
+document.getElementById('clearFilters').addEventListener('click', ()=>{
+  state.cats.clear(); state.brands.clear(); state.maxPrice = 1600000; state.search=''; state.sort='relevance';
+  document.getElementById('searchInput').value='';
+  document.getElementById('sort').value='relevance';
+  document.getElementById('priceRange').value=1600000;
+  document.getElementById('priceReadout').textContent = '₹16,00,000+';
+  render();
+});
+document.getElementById('trayToggleBtn').addEventListener('click', ()=>{ state.trayOpen = !state.trayOpen; renderTray(); });
+document.getElementById('trayHead').addEventListener('click', ()=>{ state.trayOpen = !state.trayOpen; renderTray(); });
+document.getElementById('trayClose').addEventListener('click', (e)=>{ e.stopPropagation(); state.trayOpen = false; renderTray(); });
+document.getElementById('clearTray').addEventListener('click', ()=>{ state.selected.clear(); render(); });
+document.getElementById('enquireBtn').addEventListener('click', ()=>{
+  showToast('Enquiry noted — a Tata Select advisor would follow up here.');
+});
+
+function render(){
+  renderCrumbs();
+  renderSidebarFilters();
+  renderGrid();
+  renderTray();
+}
+renderStats();
+render();
+</script>
+</body>
+</html>
